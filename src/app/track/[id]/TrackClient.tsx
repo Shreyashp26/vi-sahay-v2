@@ -5,6 +5,7 @@ import Chat from "@/components/Chat";
 import Assistant from "@/components/Assistant";
 import Map from "@/components/Map";
 import { useLive } from "@/components/useLive";
+import { triageLabel } from "@/lib/format";
 import type { HelpRequest, Unit } from "@/lib/service";
 
 export default function TrackClient({ id }: { id: string }) {
@@ -48,7 +49,7 @@ export default function TrackClient({ id }: { id: string }) {
             <NeedChips needs={req.needs} />
           </div>
           <p className="text-sm text-slate-200">{req.summary}</p>
-          <p className="text-xs text-muted">Read by {req.triage_source === "gemini" ? "AI (Gemini)" : "offline rule-based triage"}. Volunteers always see your full message.</p>
+          <p className="text-xs text-muted">Read by {triageLabel(req.triage_source)}. Volunteers always see your full message.</p>
         </Card>
         <Card>
           <h2 className="mb-2 font-semibold text-teal">While you wait</h2>

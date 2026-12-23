@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Page } from "@/components/Shell";
 import { Card } from "@/components/Bits";
+import LiveStrip from "@/components/LiveStrip";
 
 const STEPS = [
   { n: "1", t: "Ask for help", d: "Type or speak in English, Hindi or Marathi and share your location. No account needed." },
@@ -49,6 +50,8 @@ export default function Home() {
           <p className="text-xs text-muted">Routed to the nearest unit, 2.1 km away</p>
         </Card>
       </section>
+
+      <LiveStrip />
 
       <section className="mt-12">
         <h2 className="mb-5 text-2xl font-bold">How it works</h2>
