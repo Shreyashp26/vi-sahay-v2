@@ -31,9 +31,9 @@ export default function DonateForm() {
   return (
     <form onSubmit={submit} className="mt-6 space-y-4">
       <Card className="space-y-4">
-        <div><label htmlFor="d" className="mb-1 block text-sm font-medium">Your name</label><input id="d" required maxLength={80} value={donor} onChange={(e) => setDonor(e.target.value)} className="w-full rounded-lg bg-ink/70 px-3 py-2.5 text-sm outline-none ring-1 ring-line focus:ring-teal" /></div>
+        <div><label htmlFor="d" className="mb-1 block text-sm font-medium">Your name</label><input suppressHydrationWarning id="d" required maxLength={80} value={donor} onChange={(e) => setDonor(e.target.value)} className="w-full rounded-lg bg-ink/70 px-3 py-2.5 text-sm outline-none ring-1 ring-line focus:ring-teal" /></div>
         <fieldset><legend className="mb-1 text-sm font-medium">Amount (₹)</legend><div className="flex flex-wrap gap-2">{AMOUNTS.map((a) => <button type="button" key={a} onClick={() => setAmount(a)} aria-pressed={amount === a} className={`rounded-lg px-4 py-2 text-sm ring-1 ring-line ${amount === a ? "bg-teal font-semibold text-ink" : "bg-white/5 hover:bg-white/10"}`}>₹{a}</button>)}</div></fieldset>
-        <div><label htmlFor="c" className="mb-1 block text-sm font-medium">Where should it go?</label><select id="c" value={cause} onChange={(e) => setCause(e.target.value as typeof cause)} className="w-full rounded-lg bg-ink/70 px-3 py-2.5 text-sm ring-1 ring-line">{CAUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+        <div><label htmlFor="c" className="mb-1 block text-sm font-medium">Where should it go?</label><select suppressHydrationWarning id="c" value={cause} onChange={(e) => setCause(e.target.value as typeof cause)} className="w-full rounded-lg bg-ink/70 px-3 py-2.5 text-sm ring-1 ring-line">{CAUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
       </Card>
       {err && <p role="alert" className="text-sm text-red-300">{err}</p>}
       <button className="w-full rounded-xl bg-flame px-6 py-3 font-semibold text-white hover:brightness-110">Record demo pledge</button>
