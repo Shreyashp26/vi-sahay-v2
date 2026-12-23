@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card, NeedChips, StatusSteps, TypeChip, UrgencyBadge } from "@/components/Bits";
 import Chat from "@/components/Chat";
@@ -15,7 +16,7 @@ const NEXT: Record<Status, Array<[Status, string]>> = {
 };
 const PIN_COLOR: Record<number, string> = { 1: "#94a3b8", 2: "#fbbf24", 3: "#fb923c", 4: "#ef4444" };
 
-export default function Dashboard({ unit }: { unit: Unit }) {
+export default function Dashboard({ unit, username }: { unit: Unit; username: string }) {
   const [reqs, setReqs] = useState<HelpRequest[]>([]);
   const [sel, setSel] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -23,6 +24,12 @@ export default function Dashboard({ unit }: { unit: Unit }) {
   const [err, setErr] = useState("");
   const [showResolved, setShowResolved] = useState(false);
   const first = useRef(true);
+  const router = useRouter();
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/volunteer/login");
+    router.refresh();
+  }
 
   const load = useCallback(() => {
     fetch(`/api/units/${unit.id}/requests`, { cache: "no-store" })
@@ -75,6 +82,8 @@ export default function Dashboard({ unit }: { unit: Unit }) {
         <div><p className="text-xs text-muted">{unit.kind} unit · {unit.city} · {unit.volunteers} volunteers</p><h1 className="text-2xl font-bold">{unit.name}</h1></div>
         <div className="flex items-center gap-2 text-xs">
           <span className="rounded-full bg-teal/15 px-3 py-1 text-teal">● Live</span>
+          <span className="text-muted">{username}</span>
+          <button onClick={signOut} className="rounded-md bg-white/5 px-3 py-1 ring-1 ring-line hover:bg-white/10">Sign out</button>
           <button onClick={() => typeof Notification !== "undefined" && Notification.requestPermission()} className="rounded-md bg-white/5 px-3 py-1 ring-1 ring-line hover:bg-white/10">Enable browser alerts</button>
         </div>
       </div>
