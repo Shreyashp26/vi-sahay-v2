@@ -92,6 +92,7 @@ export default function Dashboard({ unit }: { unit: Unit }) {
                   <div className="flex items-center justify-between gap-2"><UrgencyBadge level={r.urgency} /><span className="text-xs text-muted">{timeAgo(r.created_at)}</span></div>
                   <p className="mt-2 line-clamp-2 text-sm">{r.message}</p>
                   <p className="mt-1 text-xs text-muted">{r.name} · {r.distance_km} km · {r.status.replace("_", " ")}</p>
+                  {(r.similar_ids?.length ?? 0) > 0 && <p className="mt-1 text-xs font-medium text-amber-300">⚠ {r.similar_ids!.length} similar report{r.similar_ids!.length > 1 ? "s" : ""} nearby</p>}
                 </button>
               </li>
             ))}
@@ -108,6 +109,12 @@ export default function Dashboard({ unit }: { unit: Unit }) {
                 <blockquote className="rounded-lg bg-ink/60 p-3 text-sm ring-1 ring-line">{current.message}</blockquote>
                 <p className="text-xs text-muted">AI summary ({current.triage_source === "gemini" ? "Gemini" : "offline rules"}): {current.summary}</p>
                 <p className="text-sm"><b>{current.name}</b>{current.phone && <> · <a className="text-teal underline" href={`tel:${current.phone}`}>{current.phone}</a></>} · {current.distance_km} km from your unit · language: {current.language}</p>
+                {(current.similar_ids?.length ?? 0) > 0 && (
+                  <p className="rounded-lg bg-amber-500/15 px-3 py-2 text-xs text-amber-100 ring-1 ring-amber-400/40">
+                    {current.similar_ids!.length} other open report{current.similar_ids!.length > 1 ? "s" : ""} of the same type within 1 km in the last 6 hours. It may be the same incident:{" "}
+                    {current.similar_ids!.map((id, i) => <button key={id} onClick={() => setSel(id)} className="mr-2 underline">#{i + 1}</button>)}
+                  </p>
+                )}
                 <p className="text-xs text-muted">Triage can be wrong. Use your judgement and always read the original message.</p>
                 <div className="flex flex-wrap gap-2">
                   {NEXT[current.status].map(([s, label]) => <button key={s} onClick={() => move(current.id, s)} className="rounded-lg bg-flame px-4 py-2 text-sm font-semibold text-white hover:brightness-110">{label}</button>)}

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "eval": "tsx scripts/eval-triage.ts"
+    "eval": "tsx scripts/eval-triage.ts",
+    "eval:assistant": "tsx scripts/eval-assistant.ts"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
