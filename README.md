@@ -1,6 +1,99 @@
 # Vi-Sahay 2.0
 
-Disaster help requests, triaged by AI and routed to the nearest NSS/NCC volunteer unit.
-(Work in progress: see the pull requests for what has landed.)
+**Disaster help requests, read by AI and routed to the nearest NSS/NCC volunteer unit.**
 
-Demo project. It is not a real emergency service. In an emergency call **112**.
+Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-sahay), a disaster alert system I co-authored for VIVA TechNext 2023 ([paper](https://www.researchgate.net/publication/373360315_Vi-Sahay_A_Comprehensive_Disaster_Alert_and_Communication_System)). The 2023 version was a PHP website that sent an SMS through a paid service. This version adds AI triage, live maps and chat, and runs with no paid service and no API key.
+
+> **Demo project, not a real emergency service.** The 12 volunteer units are fictional. Donations are a fake demo: no payment, no card data. In an emergency call **112**.
+
+## What it does
+
+1. **Citizen** opens `/help`, types or speaks (English, Hindi, Marathi) and shares a location. No account.
+2. **AI triage** returns disaster type, urgency (1 low to 4 critical), head-count, needs and language, plus short safety tips.
+3. The request is **routed to the nearest unit** (great-circle distance). Most urgent first.
+4. **Volunteers** (`/volunteer`) see a live map and list, accept, chat and mark progress. The citizen follows each step on a private tracking link and gets the replies live.
+5. `/donate` is a demo pledge flow.
+
+## The AI part, and why it is built this way
+
+| Decision | Why |
+|---|---|
+| Gemini returns **schema-validated JSON** (zod). Anything that breaks the schema is rejected. | Never trust free text from a model in a safety workflow. |
+| **Offline rule-based triage** is the fallback on any error or when no key is set. | Help must never be blocked by an AI outage. The urgency only changes the *order* of the list. |
+| The prompt treats the citizen message as data, and the model cannot change routing. | Limits prompt-injection damage. |
+| Volunteers always see the **original message** next to the AI summary. | The AI assists a human decision. |
+| **Measured with labelled data** (`npm run eval`). | Claims should come with numbers. |
+
+### Evaluation of the offline rules (the fallback, no AI)
+
+70 hand-written messages in English, Hindi, Marathi and romanised Hindi/Marathi, in `eval/`. I wrote the rules while looking at the **dev** set (40), then froze them and scored a **holdout** set (30) written afterwards.
+
+| | dev (40) | holdout (30) |
+|---|---|---|
+| Disaster type correct | 97.5% | 93.3% |
+| Urgency exact | 85.0% | 66.7% |
+| Urgency within one level | 100% | 93.3% |
+| Critical cases flagged high or critical | 100% | 84.6% |
+| Language correct | 97.5% | 100% |
+
+**What this means:** keyword rules are a safety net, not a smart triager. The holdout drop shows the dev numbers are optimistic. Two real critical cases (e.g. "a man is stuck under the wall") scored only "medium" on the holdout. That is exactly why urgency never gates routing and why a model-based path exists. The sets were written by one person and are small, so treat these as a regression check, not a benchmark.
+
+**Not done yet:** the Gemini path is tested only with a mocked network (no key was available when I built it). Next step: run `npm run eval` against Gemini with your own key and compare.
+
+## Run it
+
+Needs Node 22.5 or newer (uses the built-in `node:sqlite`).
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Everything works with no keys. Optional:
+
+```bash
+cp .env.example .env.local   # then add a free GEMINI_API_KEY from https://aistudio.google.com/apikey
+```
+
+Try it: open `/volunteer/u-mum-andheri` in one tab and `/help` in another, send a request near Mumbai (tap the map around 19.11 N, 72.87 E) and watch it appear live.
+
+```bash
+npm test        # 24 tests (routing, status flow, triage, mocked Gemini, SQL safety)
+npm run eval    # triage scores on the labelled sets
+npm run lint && npm run typecheck && npm run build
+```
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · SQLite (`node:sqlite`) · Zod · Leaflet and OpenStreetMap · Server-Sent Events for live updates · Gemini API (optional) · Vitest · GitHub Actions CI.
+
+## How it is put together
+
+```
+src/lib/triage/   rules.ts (offline), gemini.ts (AI), index.ts (AI with fallback), evaluate.ts
+src/lib/service.ts  routing, status flow, chat, donations (all SQL is parameterised)
+src/lib/events.ts   in-process pub/sub behind /api/events (SSE)
+src/app/            pages: / /help /track/[id] /volunteer /volunteer/[unit] /donate
+eval/               labelled messages for the triage evaluation
+```
+
+I also drove the built app in a real browser (citizen and volunteer in two tabs): send, live arrival, accept, chat both ways and resolve all showed up live on both sides.
+
+## Known limits (honest list)
+
+- **No login.** Anyone can open any unit dashboard, and the tracking link is the citizen's only secret. A real deployment needs per-unit sign-in and phone verification.
+- Live events and rate limiting live in one server process. To scale out, use Redis or similar. SQLite is a single file: use Postgres for production.
+- No push notifications to a closed browser. Dashboards use a live stream, browser notifications while the tab is open, and the installable web manifest.
+- Units are fictional; real NSS/NCC data would need their agreement.
+- The offline triage is weaker than the numbers above suggest on new wording (see evaluation).
+- Map tiles load from OpenStreetMap in the browser. Please respect their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) if you deploy publicly.
+
+## What changed from the 2023 version
+
+| 2023 | 2.0 |
+|---|---|
+| PHP + Bootstrap, 3 pages, MySQL | Next.js + TypeScript + SQLite |
+| SMS via a paid service (token was hard-coded) | Live in-app alerts and chat, no secrets in code |
+| Stock photos, news cards | Maps, status tracking, no photos |
+| No triage | AI triage with offline fallback and measured accuracy |
+| Android app (separate) | Installable web app for volunteers |

@@ -32,16 +32,20 @@ function toRequest(r: Row): HelpRequest {
   return { ...r, needs: JSON.parse(r.needs), safety_tips: JSON.parse(r.safety_tips) };
 }
 
+/** node:sqlite returns null-prototype rows, which React Server Components refuse to pass to client components. */
+const plain = <T extends object>(row: T): T => ({ ...row });
+
 const now = () => new Date().toISOString();
 /** Random, unguessable id. It is also the citizen's private tracking link. */
 const newId = () => randomBytes(9).toString("base64url");
 
 export function listUnits(db: DatabaseSync): Unit[] {
-  return db.prepare("SELECT * FROM units ORDER BY city, name").all() as Unit[];
+  return (db.prepare("SELECT * FROM units ORDER BY city, name").all() as Unit[]).map(plain);
 }
 
 export function getUnit(db: DatabaseSync, id: string): Unit | null {
-  return (db.prepare("SELECT * FROM units WHERE id = ?").get(id) as Unit | undefined) ?? null;
+  const u = db.prepare("SELECT * FROM units WHERE id = ?").get(id) as Unit | undefined;
+  return u ? plain(u) : null;
 }
 
 export async function createRequest(
@@ -115,13 +119,13 @@ export function addMessage(db: DatabaseSync, requestId: string, sender: Message[
   const text = body.trim().slice(0, 1000);
   if (!text) throw new Error("Empty message");
   const info = db.prepare("INSERT INTO messages (request_id,created_at,sender,body) VALUES (?,?,?,?)").run(requestId, now(), sender, text);
-  const msg = db.prepare("SELECT * FROM messages WHERE id = ?").get(Number(info.lastInsertRowid)) as Message;
+  const msg = plain(db.prepare("SELECT * FROM messages WHERE id = ?").get(Number(info.lastInsertRowid)) as Message);
   if (notify) publish({ type: "message.created", unitId: req.unit_id, requestId, sender });
   return msg;
 }
 
 export function listMessages(db: DatabaseSync, requestId: string, afterId = 0): Message[] {
-  return db.prepare("SELECT * FROM messages WHERE request_id = ? AND id > ? ORDER BY id").all(requestId, afterId) as Message[];
+  return (db.prepare("SELECT * FROM messages WHERE request_id = ? AND id > ? ORDER BY id").all(requestId, afterId) as Message[]).map(plain);
 }
 
 export const donationSchema = z.object({
