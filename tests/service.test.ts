@@ -4,7 +4,7 @@ import { bus } from "@/lib/events";
 import { triageByRules } from "@/lib/triage";
 import {
   addDonation, addMessage, ConflictError, createRequest, createRequestSchema, donationSchema, donationTotals,
-  getRequest, listMessages, listRequestsForUnit, NotFoundError, updateStatus,
+  getRequest, getUnit, listMessages, listUnits, listRequestsForUnit, NotFoundError, updateStatus,
 } from "@/lib/service";
 
 let db: ReturnType<typeof openDb>;
@@ -48,6 +48,15 @@ describe("requests", () => {
     addMessage(db, r.id, "volunteer", "On our way");
     bus().off("event", h);
     expect(seen).toEqual(["request.created", "request.updated", "message.created"]);
+  });
+});
+
+describe("plain objects", () => {
+  it("returns plain objects so Next.js can pass them to client components", async () => {
+    const r = await createRequest(db, input(), fakeTriage);
+    for (const o of [getUnit(db, "u-pune"), listUnits(db)[0], getRequest(db, r.id), listMessages(db, r.id)[0]]) {
+      expect(Object.getPrototypeOf(o)).toBe(Object.prototype);
+    }
   });
 });
 
