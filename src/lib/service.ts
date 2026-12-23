@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
-import { nearest } from "./geo";
+import { haversineKm, nearest } from "./geo";
 import { publish } from "./events";
 import { triage as defaultTriage, type TriageResult } from "./triage";
 
@@ -24,6 +24,8 @@ export type HelpRequest = {
   lat: number; lng: number; disaster_type: string; urgency: number; people_affected: number | null;
   needs: string[]; language: string; summary: string; safety_tips: string[]; triage_source: string;
   unit_id: string; distance_km: number; status: Status;
+  /** Other open reports nearby of the same type (filled in by listRequestsForUnit). */
+  similar_ids?: string[];
 };
 
 type Row = Omit<HelpRequest, "needs" | "safety_tips"> & { needs: string; safety_tips: string };
@@ -78,6 +80,24 @@ export function getRequest(db: DatabaseSync, id: string): HelpRequest | null {
   return r ? toRequest(r) : null;
 }
 
+export const SIMILAR_KM = 1;
+export const SIMILAR_HOURS = 6;
+
+/** Ids of other open requests of the same type, within 1 km and 6 hours. Only flagged, never hidden or merged. */
+export function similarIds(target: HelpRequest, all: HelpRequest[]): string[] {
+  return all
+    .filter(
+      (o) =>
+        o.id !== target.id &&
+        o.status !== "resolved" &&
+        o.disaster_type === target.disaster_type &&
+        o.disaster_type !== "other" &&
+        haversineKm(o, target) <= SIMILAR_KM &&
+        Math.abs(new Date(o.created_at).getTime() - new Date(target.created_at).getTime()) <= SIMILAR_HOURS * 3_600_000,
+    )
+    .map((o) => o.id);
+}
+
 /** Open requests first, most urgent first, then oldest first. */
 export function listRequestsForUnit(db: DatabaseSync, unitId: string): HelpRequest[] {
   const rows = db
@@ -85,8 +105,9 @@ export function listRequestsForUnit(db: DatabaseSync, unitId: string): HelpReque
       `SELECT * FROM requests WHERE unit_id = ?
        ORDER BY (status = 'resolved') ASC, urgency DESC, created_at ASC`,
     )
-    .all(unitId) as Row[];
-  return rows.map(toRequest);
+    .all(unitId) as unknown as Row[];
+  const list = rows.map(toRequest);
+  return list.map((r) => ({ ...r, similar_ids: r.status === "resolved" ? [] : similarIds(r, list) }));
 }
 
 const TRANSITIONS: Record<Status, Status[]> = {

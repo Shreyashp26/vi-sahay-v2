@@ -60,6 +60,22 @@ describe("plain objects", () => {
   });
 });
 
+describe("similar reports", () => {
+  it("flags nearby same-type reports and ignores far, different-type or resolved ones", async () => {
+    const a = await createRequest(db, input(), fakeTriage);
+    const b = await createRequest(db, input({ lat: 19.125, lng: 72.87 }), fakeTriage); // about 0.5 km away
+    const far = await createRequest(db, input({ lat: 19.15, lng: 72.87 }), fakeTriage); // about 4 km away, still nearest to Andheri
+    const fire = await createRequest(db, input({ message: "Fire in the building, 3 people trapped" }), fakeTriage);
+    const list = listRequestsForUnit(db, "u-mum-andheri");
+    const get = (id: string) => list.find((r) => r.id === id)!;
+    expect(get(a.id).similar_ids).toEqual([b.id]);
+    expect(get(far.id).similar_ids).toEqual([]);
+    expect(get(fire.id).similar_ids).toEqual([]);
+    updateStatus(db, b.id, "resolved");
+    expect(listRequestsForUnit(db, "u-mum-andheri").find((r) => r.id === a.id)!.similar_ids).toEqual([]);
+  });
+});
+
 describe("status flow", () => {
   it("allows new → accepted → en_route → resolved and nothing else", async () => {
     const r = await createRequest(db, input(), fakeTriage);
