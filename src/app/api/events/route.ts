@@ -1,3 +1,6 @@
+import { requireUnit } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { fail } from "@/lib/http";
 import { bus, type LiveEvent } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +11,9 @@ export async function GET(req: Request) {
   const unit = url.searchParams.get("unit");
   const request = url.searchParams.get("request");
   if (!unit && !request) return new Response("unit or request is required", { status: 400 });
+  if (unit) {
+    try { requireUnit(getDb(), req, unit); } catch (e) { return fail(e); }
+  }
   const enc = new TextEncoder();
   let cleanup = () => {};
   const stream = new ReadableStream({
