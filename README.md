@@ -70,6 +70,8 @@ npm run eval:assistant   # retrieval hit rate for the safety assistant
 npm run lint && npm run typecheck && npm run build
 ```
 
+Deploying: see [DEPLOY.md](DEPLOY.md) (Docker image, health check, hosting notes).
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · SQLite (`node:sqlite`) · Zod · Leaflet and OpenStreetMap · Server-Sent Events for live updates · Gemini API (optional) · Vitest · GitHub Actions CI.
