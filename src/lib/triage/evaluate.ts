@@ -2,11 +2,11 @@ import type { TriageCore } from "./schema";
 
 export type EvalCase = { text: string; type: string; urgency: number; language: string };
 
-export function evaluate(cases: EvalCase[], run: (text: string) => TriageCore) {
+export async function evaluate(cases: EvalCase[], run: (text: string) => TriageCore | Promise<TriageCore>) {
   let type = 0, ue = 0, u1 = 0, lang = 0, crit = 0, critHit = 0;
   const failures: Array<{ text: string; want: string; got: string }> = [];
   for (const c of cases) {
-    const g = run(c.text);
+    const g = await run(c.text);
     if (g.disaster_type === c.type) type++;
     if (g.urgency === c.urgency) ue++;
     if (Math.abs(g.urgency - c.urgency) <= 1) u1++;
