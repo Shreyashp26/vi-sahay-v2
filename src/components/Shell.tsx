@@ -9,6 +9,7 @@ export function Nav() {
           Vi-Sahay <span className="rounded bg-teal/15 px-1.5 text-xs font-medium text-teal">2.0</span>
         </Link>
         <nav className="flex items-center gap-0.5 text-sm sm:gap-1">
+          <Link className="rounded-md px-2 py-1.5 text-muted sm:px-3 hover:text-white" href="/live">Live</Link>
           <Link className="rounded-md px-2 py-1.5 text-muted sm:px-3 hover:text-white" href="/volunteer">Volunteers</Link>
           <Link className="rounded-md px-2 py-1.5 text-muted sm:px-3 hover:text-white" href="/donate">Donate</Link>
           <Link className="rounded-md bg-flame px-3 py-1.5 font-medium text-white hover:brightness-110" href="/help">Get help</Link>

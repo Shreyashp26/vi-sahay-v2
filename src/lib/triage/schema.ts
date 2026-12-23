@@ -30,7 +30,7 @@ export type TriageCore = z.infer<typeof triageSchema>;
 export type TriageResult = TriageCore & {
   safety_tips: string[];
   /** Which engine produced the result. */
-  source: "rules" | "gemini";
+  source: "rules" | "gemini" | "ollama";
 };
 
 export const URGENCY_LABEL: Record<number, string> = {

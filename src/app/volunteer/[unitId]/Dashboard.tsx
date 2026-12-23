@@ -5,7 +5,7 @@ import { Card, NeedChips, StatusSteps, TypeChip, UrgencyBadge } from "@/componen
 import Chat from "@/components/Chat";
 import Map from "@/components/Map";
 import { useLive } from "@/components/useLive";
-import { timeAgo, URGENCY } from "@/lib/format";
+import { timeAgo, triageLabel, URGENCY } from "@/lib/format";
 import type { HelpRequest, Status, Unit } from "@/lib/service";
 
 const NEXT: Record<Status, Array<[Status, string]>> = {
@@ -116,7 +116,7 @@ export default function Dashboard({ unit, username }: { unit: Unit; username: st
                 <StatusSteps status={current.status} />
                 <div className="flex flex-wrap items-center gap-2"><UrgencyBadge level={current.urgency} /><TypeChip type={current.disaster_type} />{current.people_affected && <span className="rounded-md bg-white/5 px-2 py-0.5 text-xs ring-1 ring-line">{current.people_affected} people</span>}<NeedChips needs={current.needs} /></div>
                 <blockquote className="rounded-lg bg-ink/60 p-3 text-sm ring-1 ring-line">{current.message}</blockquote>
-                <p className="text-xs text-muted">AI summary ({current.triage_source === "gemini" ? "Gemini" : "offline rules"}): {current.summary}</p>
+                <p className="text-xs text-muted">AI summary ({triageLabel(current.triage_source)}): {current.summary}</p>
                 <p className="text-sm"><b>{current.name}</b>{current.phone && <> · <a className="text-teal underline" href={`tel:${current.phone}`}>{current.phone}</a></>} · {current.distance_km} km from your unit · language: {current.language}</p>
                 {(current.similar_ids?.length ?? 0) > 0 && (
                   <p className="rounded-lg bg-amber-500/15 px-3 py-2 text-xs text-amber-100 ring-1 ring-amber-400/40">
