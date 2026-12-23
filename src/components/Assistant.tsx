@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Card } from "./Bits";
 
-type Resp = { mode: string; answer: string | null; sources: Array<{ id: string; title: string; text: string }>; notice: string };
+type Resp = { mode: string; search?: string; answer: string | null; sources: Array<{ id: string; title: string; text: string }>; notice: string };
 
 export default function Assistant({ type }: { type?: string }) {
   const [q, setQ] = useState("");
@@ -40,7 +40,7 @@ export default function Assistant({ type }: { type?: string }) {
               <p className="mt-1 text-slate-200">{s.text}</p>
             </details>
           ))}
-          <p className="text-xs text-muted">{r.notice}{r.mode === "gemini" ? " Answer written by AI from the notes shown." : " Showing the matching notes."}</p>
+          <p className="text-xs text-muted">{r.notice}{r.mode === "gemini" ? " Answer written by AI from the notes shown." : " Showing the matching notes."}{r.search === "hybrid" ? " Found by keyword and meaning search." : ""}</p>
         </div>
       )}
     </Card>
