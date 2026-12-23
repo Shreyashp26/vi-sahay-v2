@@ -38,18 +38,19 @@ const ALIAS: Record<string, string[]> = {
 export type Hit = { guidance: Guidance; score: number };
 
 /** BM25 over the curated notes. Small corpus, no external service. */
-export function retrieve(question: string, opts: { type?: string; k?: number } = {}): Hit[] {
+export function retrieve(question: string, opts: { type?: string; k?: number; docs?: Guidance[] } = {}): Hit[] {
+  const corpus = opts.docs ?? GUIDANCE;
   const k = opts.k ?? 3;
   const q = tokens(question).flatMap((t) => [t, ...(ALIAS[t] ?? [])]);
   if (q.length === 0) return [];
-  const docs = GUIDANCE.map((g) => tokens(`${g.title} ${g.title} ${g.text}`));
+  const docs = corpus.map((g) => tokens(`${g.title} ${g.title} ${g.text}`));
   const avg = docs.reduce((n, d) => n + d.length, 0) / docs.length;
   const df = new Map<string, number>();
   for (const d of docs) for (const t of new Set(d)) df.set(t, (df.get(t) ?? 0) + 1);
   const N = docs.length;
   const k1 = 1.4, b = 0.75;
 
-  const scored = GUIDANCE.map((g, i) => {
+  const scored = corpus.map((g, i) => {
     const d = docs[i];
     const tf = new Map<string, number>();
     for (const t of d) tf.set(t, (tf.get(t) ?? 0) + 1);
