@@ -13,14 +13,15 @@ Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-s
 3. The request is **routed to the nearest unit** (great-circle distance). Most urgent first.
 4. **Volunteers** sign in at `/volunteer/login` (accounts live in the database, one unit per account, passwords hashed with scrypt, 12-hour sessions in an HttpOnly cookie). They see a live map and list, accept, chat and mark progress. The citizen follows each step on a private tracking link and gets the replies live.
 5. Volunteers are warned when other **open reports of the same type, within 1 km and 6 hours,** may be the same incident. Reports are flagged, never hidden or merged.
-6. On the tracking page the citizen can ask **safety questions**. Answers come only from 15 curated notes (`src/lib/assistant/guidance.ts`) found with BM25 retrieval. With a Gemini key the model writes a short answer and must cite note ids it was given. A citation to anything else, or any error, falls back to showing the notes as they are.
-7. `/donate` is a demo pledge flow.
+6. **/live** shows what is happening in India: weather in major cities, earthquakes (USGS), disaster alerts (GDACS, UN/EU) and rain, wind and heat alerts worked out from the forecast (rain bands follow the IMD categories). Free sources, no key, cached for 10 minutes, and one failing source never hides the others. Forecasts are model data, not official warnings.
+7. On the tracking page the citizen can ask **safety questions**. Answers come only from 15 curated notes (`src/lib/assistant/guidance.ts`) found with BM25 retrieval. With a Gemini key the model writes a short answer and must cite note ids it was given. A citation to anything else, or any error, falls back to showing the notes as they are.
+8. `/donate` is a demo pledge flow.
 
 ## The AI part, and why it is built this way
 
 | Decision | Why |
 |---|---|
-| Gemini returns **schema-validated JSON** (zod). Anything that breaks the schema is rejected. | Never trust free text from a model in a safety workflow. |
+| Triage can run on **Gemini** (free key) or a **local model through Ollama** (no key, nothing leaves the machine). Output is **schema-validated JSON** (zod). Anything that breaks the schema is rejected. | Never trust free text from a model in a safety workflow. |
 | **Offline rule-based triage** is the fallback on any error or when no key is set. | Help must never be blocked by an AI outage. The urgency only changes the *order* of the list. |
 | The prompt treats the citizen message as data, and the model cannot change routing. | Limits prompt-injection damage. |
 | Volunteers always see the **original message** next to the AI summary. | The AI assists a human decision. |
@@ -44,7 +45,15 @@ Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-s
 
 16 questions I wrote (`eval/assistant.json`), each with the note(s) that should be found. `npm run eval:assistant`: the right note is in the top 3 for **16 of 16** and ranked first for 13 of 16 (81%). The notes and the questions have the same author and the set is small, so this shows retrieval works on plain wording, not that it handles any question. The notes are written in plain words from widely taught practice, are **not** an official publication, and need review by a trained responder before real use.
 
-**Not done yet:** the Gemini path is tested only with a mocked network (no key was available when I built it). Next step: run `npm run eval` against Gemini with your own key and compare.
+**Not done yet:** the Gemini and Ollama paths are tested only with a mocked network (I had no key and no model in the build environment). Next step: run the same labelled sets against a real model and compare:
+
+```bash
+# local, free, no key: install Ollama from https://ollama.com first
+ollama pull qwen2.5:3b
+OLLAMA_MODEL=qwen2.5:3b npm run eval -- --ai
+# or Gemini
+GEMINI_API_KEY=your-key npm run eval -- --ai
+```
 
 ## Run it
 
@@ -73,7 +82,7 @@ On a host without a shell set `BOOTSTRAP_VOLUNTEERS` (see `.env.example`).
 Try it: sign in as a demo volunteer (for example `demo-mum-andheri`) in one tab and `/help` in another, send a request near Mumbai (tap the map around 19.11 N, 72.87 E) and watch it appear live.
 
 ```bash
-npm test        # 44 tests (routing, login and unit scoping, similar reports, status flow, triage, assistant, mocked Gemini, SQL safety)
+npm test        # 55 tests (routing, login and unit scoping, similar reports, status flow, triage, assistant, mocked Gemini, SQL safety)
 npm run eval    # triage scores on the labelled sets
 npm run eval:assistant   # retrieval hit rate for the safety assistant
 npm run lint && npm run typecheck && npm run build
