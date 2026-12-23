@@ -6,6 +6,27 @@ Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-s
 
 > **Demo project, not a real emergency service.** The 12 volunteer units are fictional. Donations are a fake demo: no payment, no card data. In an emergency call **112**.
 
+## Screenshots
+
+Taken from the running app with demo data (the fictional Andheri unit and a made-up citizen).
+
+| | |
+|---|---|
+| **1. Home** | **2. Citizen asks for help** (voice, location, three languages) |
+| ![Home](docs/screenshots/01-home.png) | ![Help form](docs/screenshots/02-help-form.png) |
+| **3. Request sent: AI triage, tips, tracking link** | **4. Volunteer sign-in** |
+| ![Tracking page](docs/screenshots/03-track-request.png) | ![Volunteer login](docs/screenshots/04-volunteer-login.png) |
+| **5. Volunteer dashboard** | **6. Accepted, with chat to the citizen** |
+| ![Dashboard](docs/screenshots/05-volunteer-dashboard.png) | ![Accept and chat](docs/screenshots/06-volunteer-accept-and-chat.png) |
+| **7. Citizen sees the update live** | **8. Safety assistant (answers from notes)** |
+| ![Citizen update](docs/screenshots/07-citizen-sees-update.png) | ![Safety assistant](docs/screenshots/08-safety-assistant.png) |
+| **9. Live feed** | **10. Donation (demo only)** |
+| ![Live feed](docs/screenshots/09-live-feed.png) | ![Donate](docs/screenshots/10-donate-demo.png) |
+
+**Phone layout** (390 px wide): ![Mobile help form](docs/screenshots/11-mobile-help.png)
+
+Two things to know about these pictures. The map background is blank grey because the machine that took them could not download OpenStreetMap tiles; on a normal internet connection the map shows. And the live feed (9) shows its fallback: the free weather service refused requests from that machine, so only the earthquake list appears and the page says the weather source is unavailable. That is the "one failing source never hides the others" behaviour working, not the finished look.
+
 ## What it does
 
 1. **Citizen** opens `/help`, types or speaks (English, Hindi, Marathi) and shares a location. No account.
@@ -54,6 +75,25 @@ OLLAMA_MODEL=qwen2.5:3b npm run eval -- --ai
 # or Gemini
 GEMINI_API_KEY=your-key npm run eval -- --ai
 ```
+
+## How it was built, step by step
+
+Each step is one merged pull request with its own tests.
+
+| Step | What was added | PR |
+|---|---|---|
+| 1 | Backend: citizen request API, nearest-unit routing, AI triage with offline fallback, live updates (SSE), tests, CI | #1 |
+| 2 | The interface: help form with voice and location, tracking page, volunteer dashboard, maps, README | #2 |
+| 3 | Similar-report warnings and the first safety assistant (keyword search over curated notes) | #3 |
+| 4 | Docker image, health check, deploy guide, CI builds the image | #4 |
+| 5 | Volunteer login and database tables for users and sessions (hashed passwords, per-unit access) | #5 |
+| 6 | `/live` page (weather, earthquakes, disaster alerts for India), local-model option (Ollama), error pages | #6 |
+| 7 | Fixes for browser-extension warnings on the page | #7, #9 |
+| 8 | Fix for a duplicate message in the chat | #8 |
+| 9 | Safety assistant upgrade: keyword plus meaning (embedding) search, own notes folder; measured 81% to 94% first-answer accuracy on 16 questions | #10, #12 |
+| 10 | Fly.io config and deploy guide | #11 |
+
+To try the whole flow yourself, follow "Run it" below, then: sign in as `demo-mum-andheri`, open `/help` in a second tab, press "Use my location" (or tap the map near Mumbai), send the example message, and watch it arrive, get accepted and get a reply.
 
 ## Run it
 
