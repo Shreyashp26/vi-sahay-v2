@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, NeedChips, StatusSteps, TypeChip, UrgencyBadge } from "@/components/Bits";
 import Chat from "@/components/Chat";
+import Assistant from "@/components/Assistant";
 import Map from "@/components/Map";
 import { useLive } from "@/components/useLive";
 import type { HelpRequest, Unit } from "@/lib/service";
@@ -54,6 +55,7 @@ export default function TrackClient({ id }: { id: string }) {
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-200">{req.safety_tips.map((t) => <li key={t}>{t}</li>)}</ul>
           <p className="mt-2 text-xs text-muted">General reminders only. Follow instructions from local authorities.</p>
         </Card>
+        <Assistant type={req.disaster_type} />
         {unit && (
           <Card className="space-y-2">
             <h2 className="font-semibold">Alerted unit</h2>

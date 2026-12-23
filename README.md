@@ -12,7 +12,9 @@ Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-s
 2. **AI triage** returns disaster type, urgency (1 low to 4 critical), head-count, needs and language, plus short safety tips.
 3. The request is **routed to the nearest unit** (great-circle distance). Most urgent first.
 4. **Volunteers** (`/volunteer`) see a live map and list, accept, chat and mark progress. The citizen follows each step on a private tracking link and gets the replies live.
-5. `/donate` is a demo pledge flow.
+5. Volunteers are warned when other **open reports of the same type, within 1 km and 6 hours,** may be the same incident. Reports are flagged, never hidden or merged.
+6. On the tracking page the citizen can ask **safety questions**. Answers come only from 15 curated notes (`src/lib/assistant/guidance.ts`) found with BM25 retrieval. With a Gemini key the model writes a short answer and must cite note ids it was given. A citation to anything else, or any error, falls back to showing the notes as they are.
+7. `/donate` is a demo pledge flow.
 
 ## The AI part, and why it is built this way
 
@@ -38,6 +40,10 @@ Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-s
 
 **What this means:** keyword rules are a safety net, not a smart triager. The holdout drop shows the dev numbers are optimistic. Two real critical cases (e.g. "a man is stuck under the wall") scored only "medium" on the holdout. That is exactly why urgency never gates routing and why a model-based path exists. The sets were written by one person and are small, so treat these as a regression check, not a benchmark.
 
+### Evaluation of the safety-assistant retrieval
+
+16 questions I wrote (`eval/assistant.json`), each with the note(s) that should be found. `npm run eval:assistant`: the right note is in the top 3 for **16 of 16** and ranked first for 13 of 16 (81%). The notes and the questions have the same author and the set is small, so this shows retrieval works on plain wording, not that it handles any question. The notes are written in plain words from widely taught practice, are **not** an official publication, and need review by a trained responder before real use.
+
 **Not done yet:** the Gemini path is tested only with a mocked network (no key was available when I built it). Next step: run `npm run eval` against Gemini with your own key and compare.
 
 ## Run it
@@ -58,8 +64,9 @@ cp .env.example .env.local   # then add a free GEMINI_API_KEY from https://aistu
 Try it: open `/volunteer/u-mum-andheri` in one tab and `/help` in another, send a request near Mumbai (tap the map around 19.11 N, 72.87 E) and watch it appear live.
 
 ```bash
-npm test        # 24 tests (routing, status flow, triage, mocked Gemini, SQL safety)
+npm test        # 32 tests (routing, similar reports, status flow, triage, assistant, mocked Gemini, SQL safety)
 npm run eval    # triage scores on the labelled sets
+npm run eval:assistant   # retrieval hit rate for the safety assistant
 npm run lint && npm run typecheck && npm run build
 ```
 
@@ -71,7 +78,8 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · SQLite (`
 
 ```
 src/lib/triage/   rules.ts (offline), gemini.ts (AI), index.ts (AI with fallback), evaluate.ts
-src/lib/service.ts  routing, status flow, chat, donations (all SQL is parameterised)
+src/lib/assistant/ curated notes, BM25 retrieval, grounded answers
+src/lib/service.ts  routing, similar-report flagging, status flow, chat, donations (all SQL is parameterised)
 src/lib/events.ts   in-process pub/sub behind /api/events (SSE)
 src/app/            pages: / /help /track/[id] /volunteer /volunteer/[unit] /donate
 eval/               labelled messages for the triage evaluation
