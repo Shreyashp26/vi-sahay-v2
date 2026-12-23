@@ -60,7 +60,7 @@ export default function Chat({ requestId, me, refreshKey = 0 }: { requestId: str
       </div>
       <form onSubmit={send} className="flex gap-2 border-t border-line p-2">
         <label className="sr-only" htmlFor="chat-input">Message</label>
-        <input id="chat-input" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder={me === "volunteer" ? "Message the citizen…" : "Message the volunteers…"} className="flex-1 rounded-lg bg-panel px-3 py-2 text-sm outline-none ring-1 ring-line focus:ring-teal" />
+        <input suppressHydrationWarning id="chat-input" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder={me === "volunteer" ? "Message the citizen…" : "Message the volunteers…"} className="flex-1 rounded-lg bg-panel px-3 py-2 text-sm outline-none ring-1 ring-line focus:ring-teal" />
         <button className="rounded-lg bg-flame px-4 text-sm font-semibold text-white hover:brightness-110">Send</button>
       </form>
       {err && <p className="px-3 pb-2 text-xs text-red-300">{err}</p>}
