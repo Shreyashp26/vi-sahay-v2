@@ -27,7 +27,7 @@ export default function Assistant({ type }: { type?: string }) {
       <h2 className="font-semibold text-teal">Safety questions</h2>
       <form onSubmit={ask} className="flex gap-2">
         <label className="sr-only" htmlFor="ask">Ask a safety question</label>
-        <input id="ask" value={q} onChange={(e) => setQ(e.target.value)} minLength={3} maxLength={500} required placeholder="e.g. Can I drink the tap water?" className="flex-1 rounded-lg bg-ink/70 px-3 py-2 text-sm outline-none ring-1 ring-line focus:ring-teal" />
+        <input suppressHydrationWarning id="ask" value={q} onChange={(e) => setQ(e.target.value)} minLength={3} maxLength={500} required placeholder="e.g. Can I drink the tap water?" className="flex-1 rounded-lg bg-ink/70 px-3 py-2 text-sm outline-none ring-1 ring-line focus:ring-teal" />
         <button disabled={busy} className="rounded-lg bg-teal px-4 text-sm font-semibold text-ink hover:brightness-110 disabled:opacity-60">{busy ? "…" : "Ask"}</button>
       </form>
       {err && <p role="alert" className="text-xs text-red-300">{err}</p>}

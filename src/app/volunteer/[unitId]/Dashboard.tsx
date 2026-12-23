@@ -92,7 +92,7 @@ export default function Dashboard({ unit, username }: { unit: Unit; username: st
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <aside className="min-w-0 space-y-3">
-          <div className="flex items-center justify-between text-sm"><span className="font-semibold">{open.length} open</span><label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> show resolved</label></div>
+          <div className="flex items-center justify-between text-sm"><span className="font-semibold">{open.length} open</span><label className="flex items-center gap-2 text-xs text-muted"><input suppressHydrationWarning type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> show resolved</label></div>
           {shown.length === 0 && <Card><p className="text-sm text-muted">No requests yet. Open <a className="text-teal underline" href="/help" target="_blank">the citizen form</a> in another tab and send one near {unit.city}.</p></Card>}
           <ul className="space-y-2">
             {shown.map((r) => (
