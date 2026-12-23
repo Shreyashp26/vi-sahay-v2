@@ -1,0 +1,18 @@
+[
+{"q":"Can I drink the tap water after the flood?","expect":["flood-water"]},
+{"q":"There is a live wire in the water outside our door","expect":["flood-electric"]},
+{"q":"Should I walk through the flood water to the road?","expect":["flood-move"]},
+{"q":"The ground is shaking, what do I do right now","expect":["quake-during"]},
+{"q":"We are outside after the earthquake, can we go back in the cracked building","expect":["quake-after"]},
+{"q":"My brother is stuck under rubble, how can he help rescuers find him","expect":["quake-trapped"]},
+{"q":"There is smoke in the corridor and the door is hot","expect":["fire-escape","fire-trapped"]},
+{"q":"His clothes caught fire what do I do","expect":["fire-clothes"]},
+{"q":"A burn on my arm, should I put ice or butter","expect":["fire-clothes"]},
+{"q":"Cyclone is coming, where should we stay","expect":["cyclone-shelter"]},
+{"q":"The storm has stopped, is it safe to go out","expect":["cyclone-after","cyclone-shelter"]},
+{"q":"There are new cracks on the hill and the stream turned muddy","expect":["landslide-signs"]},
+{"q":"Blood is not stopping from his leg wound","expect":["medical-bleeding"]},
+{"q":"She fainted and is not breathing properly","expect":["medical-unconscious"]},
+{"q":"I think my arm is broken after the fall","expect":["medical-fracture"]},
+{"q":"What should I tell the rescue team so they find us","expect":["general-help"]}
+]
