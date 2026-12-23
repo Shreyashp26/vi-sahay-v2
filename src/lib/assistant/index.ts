@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { GUIDANCE } from "./guidance";
-import { retrieve } from "./retrieve";
+import { corpus } from "./knowledge";
+import { search } from "./hybrid";
 
 export type Answer = {
   mode: "gemini" | "retrieval";
+  /** How the notes were found: keyword only, or keyword + embeddings. */
+  search: "keyword" | "hybrid";
   /** Plain-language answer, or null in retrieval mode (the notes themselves are the answer). */
   answer: string | null;
   sources: Array<{ id: string; title: string; text: string }>;
@@ -24,13 +26,13 @@ const outSchema = z.object({ answer: z.string().min(1).max(900), used: z.array(z
  */
 export async function ask(question: string, opts: { type?: string; env?: NodeJS.ProcessEnv; fetchImpl?: typeof fetch } = {}): Promise<Answer> {
   const q = question.trim().slice(0, 500);
-  const hits = retrieve(q, { type: opts.type, k: 3 });
+  const env = opts.env ?? process.env;
+  const { hits, mode: searchMode } = await search(q, { type: opts.type, k: 3, env, fetchImpl: opts.fetchImpl });
   const prefix = EMERGENCY.test(q) ? "Call 112 now. " : "";
   const sources = hits.map((h) => ({ id: h.guidance.id, title: h.guidance.title, text: h.guidance.text }));
-  const fallback: Answer = { mode: "retrieval", answer: sources.length ? null : `${prefix}I have no safety note for that. Call 112 if life is in danger, or ask the volunteers in the chat.`, sources, notice: NOTICE };
+  const fallback: Answer = { mode: "retrieval", search: searchMode, answer: sources.length ? null : `${prefix}I have no safety note for that. Call 112 if life is in danger, or ask the volunteers in the chat.`, sources, notice: NOTICE };
   if (sources.length === 0) return fallback;
 
-  const env = opts.env ?? process.env;
   if (!env.GEMINI_API_KEY) return fallback;
   try {
     const f = opts.fetchImpl ?? fetch;
@@ -48,10 +50,10 @@ export async function ask(question: string, opts: { type?: string; env?: NodeJS.
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
     const parsed = outSchema.parse(JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text ?? ""));
-    const known = new Set(GUIDANCE.map((g) => g.id));
+    const known = new Set(corpus(env).map((g) => g.id));
     const given = new Set(sources.map((s) => s.id));
     if (!parsed.used.every((id) => known.has(id) && given.has(id))) throw new Error("answer cited a note that was not provided");
-    return { mode: "gemini", answer: prefix + parsed.answer, sources: sources.filter((s) => parsed.used.includes(s.id)), notice: NOTICE };
+    return { mode: "gemini", search: searchMode, answer: prefix + parsed.answer, sources: sources.filter((s) => parsed.used.includes(s.id)), notice: NOTICE };
   } catch (err) {
     console.warn("AI assistant failed, returning notes:", err instanceof Error ? err.message : err);
     return fallback;
