@@ -75,18 +75,18 @@ export default function HelpForm() {
     <form onSubmit={submit} className="mt-6 space-y-5">
       <Card className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><label htmlFor="name" className="mb-1 block text-sm font-medium">Your name</label><input id="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete="name" /></div>
-          <div><label htmlFor="phone" className="mb-1 block text-sm font-medium">Phone (optional)</label><input id="phone" inputMode="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} className={input} autoComplete="tel" /></div>
+          <div><label htmlFor="name" className="mb-1 block text-sm font-medium">Your name</label><input suppressHydrationWarning id="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete="name" /></div>
+          <div><label htmlFor="phone" className="mb-1 block text-sm font-medium">Phone (optional)</label><input suppressHydrationWarning id="phone" inputMode="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} className={input} autoComplete="tel" /></div>
         </div>
         <div>
           <div className="mb-1 flex items-center justify-between gap-2">
             <label htmlFor="msg" className="text-sm font-medium">What is happening?</label>
             <div className="flex items-center gap-2">
-              <select aria-label="Voice language" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} className="rounded-md bg-ink/70 px-2 py-1 text-xs ring-1 ring-line">{LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+              <select suppressHydrationWarning aria-label="Voice language" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} className="rounded-md bg-ink/70 px-2 py-1 text-xs ring-1 ring-line">{LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               <button type="button" onClick={dictate} className={`rounded-md px-3 py-1 text-xs font-medium ring-1 ring-line ${listening ? "bg-flame text-white" : "bg-white/5 hover:bg-white/10"}`}>{listening ? "● Listening… tap to stop" : "🎤 Speak"}</button>
             </div>
           </div>
-          <textarea id="msg" required minLength={5} maxLength={1000} rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Where are you, how many people, what do you need?" className={input} />
+          <textarea suppressHydrationWarning id="msg" required minLength={5} maxLength={1000} rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Where are you, how many people, what do you need?" className={input} />
           <div className="mt-2 flex flex-wrap gap-2">
             <span className="text-xs text-muted">Try an example:</span>
             {EXAMPLES.map((x, i) => <button type="button" key={i} onClick={() => setMessage(x)} className="rounded-full bg-white/5 px-2.5 py-0.5 text-xs ring-1 ring-line hover:bg-white/10">{["English", "हिन्दी", "मराठी"][i]}</button>)}
