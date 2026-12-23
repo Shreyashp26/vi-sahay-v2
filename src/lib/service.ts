@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { haversineKm, nearest } from "./geo";
+import { ConflictError, NotFoundError } from "./errors";
 import { publish } from "./events";
 import { triage as defaultTriage, type TriageResult } from "./triage";
 
@@ -168,5 +169,4 @@ export function donationTotals(db: DatabaseSync) {
   return { ...t, byCause };
 }
 
-export class NotFoundError extends Error {}
-export class ConflictError extends Error {}
+export { ConflictError, NotFoundError } from "./errors";
