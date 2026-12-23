@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { timeAgo } from "@/lib/format";
+import { mergeById } from "@/lib/merge";
 
 type Msg = { id: number; sender: "citizen" | "volunteer" | "system"; body: string; created_at: string };
 
@@ -16,8 +17,9 @@ export default function Chat({ requestId, me, refreshKey = 0 }: { requestId: str
     if (!res.ok) return;
     const { messages } = (await res.json()) as { messages: Msg[] };
     if (messages.length) {
-      last.current = messages[messages.length - 1].id;
-      setMsgs((m) => [...m, ...messages]);
+      // Several loads can overlap (first load, live event, timer), so merge by id instead of appending.
+      last.current = Math.max(last.current, messages[messages.length - 1].id);
+      setMsgs((m) => mergeById(m, messages));
     }
   }, [requestId]);
 
