@@ -52,3 +52,48 @@ describe("assistant answers", () => {
     warn.mockRestore();
   });
 });
+
+describe("hybrid search", () => {
+  // A toy embedder: one dimension per concept, so "basement filling up" is close to flood notes without sharing words.
+  const concepts = [/flood|basement|filling|water/i, /quake|shak|tremor/i, /fire|smoke|burn/i, /bleed|blood|wound/i];
+  const embedder = { name: "toy", embed: async (t: string[]) => t.map((x) => [...concepts.map((c) => (c.test(x) ? 1 : 0)), 0.01]) };
+
+  it("finds a note by meaning when no words match", async () => {
+    const { search } = await import("@/lib/assistant/hybrid");
+    const kw = await search("my basement is filling up", { embedder: null, env: {} as NodeJS.ProcessEnv });
+    expect(kw.mode).toBe("keyword");
+    const h = await search("my basement is filling up", { embedder, env: {} as NodeJS.ProcessEnv });
+    expect(h.mode).toBe("hybrid");
+    expect(h.hits[0].guidance.id).toMatch(/^flood/);
+  });
+  it("falls back to keyword search when the embedding service fails", async () => {
+    const { search } = await import("@/lib/assistant/hybrid");
+    const broken = { name: "broken", embed: async () => { throw new Error("down"); } };
+    const r = await search("Can I drink the tap water after the flood?", { embedder: broken, env: {} as NodeJS.ProcessEnv });
+    expect(r.mode).toBe("keyword");
+    expect(r.hits[0].guidance.id).toBe("flood-water");
+  });
+  it("does not return weak embedding-only matches", async () => {
+    const { search } = await import("@/lib/assistant/hybrid");
+    const far = { name: "far", embed: async (t: string[]) => t.map(() => (t.length === 1 ? [1, 0] : [0, 1])) };
+    const r = await search("zzzz qqqq", { embedder: far, env: {} as NodeJS.ProcessEnv });
+    expect(r.hits).toEqual([]);
+  });
+});
+
+describe("knowledge folder", () => {
+  it("cuts text into passages and adds them to the notes", async () => {
+    const { chunk, corpus } = await import("@/lib/assistant/knowledge");
+    const long = Array.from({ length: 30 }, (_, i) => `Sentence number ${i} about lightning safety.`).join(" ");
+    const parts = chunk(long);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.every((p) => p.length <= 700)).toBe(true);
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(`${tmpdir()}/kn-`);
+    writeFileSync(`${dir}/lightning.md`, "Stay indoors during thunder.\n\nAvoid tall trees.");
+    const docs = corpus({ KNOWLEDGE_DIR: dir } as unknown as NodeJS.ProcessEnv);
+    expect(docs.some((d) => d.id === "lightning#1")).toBe(true);
+    expect(docs.length).toBe(GUIDANCE.length + 1);
+  });
+});
