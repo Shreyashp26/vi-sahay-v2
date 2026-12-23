@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "eval": "tsx scripts/eval-triage.ts",
-    "eval:assistant": "tsx scripts/eval-assistant.ts"
+    "eval:assistant": "tsx scripts/eval-assistant.ts",
+    "create-volunteer": "tsx scripts/create-volunteer.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

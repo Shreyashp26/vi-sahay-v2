@@ -11,7 +11,7 @@ Vi-Sahay 2.0 is a full rebuild of [Vi-Sahay](https://github.com/Shreyashp26/Vi-s
 1. **Citizen** opens `/help`, types or speaks (English, Hindi, Marathi) and shares a location. No account.
 2. **AI triage** returns disaster type, urgency (1 low to 4 critical), head-count, needs and language, plus short safety tips.
 3. The request is **routed to the nearest unit** (great-circle distance). Most urgent first.
-4. **Volunteers** (`/volunteer`) see a live map and list, accept, chat and mark progress. The citizen follows each step on a private tracking link and gets the replies live.
+4. **Volunteers** sign in at `/volunteer/login` (accounts live in the database, one unit per account, passwords hashed with scrypt, 12-hour sessions in an HttpOnly cookie). They see a live map and list, accept, chat and mark progress. The citizen follows each step on a private tracking link and gets the replies live.
 5. Volunteers are warned when other **open reports of the same type, within 1 km and 6 hours,** may be the same incident. Reports are flagged, never hidden or merged.
 6. On the tracking page the citizen can ask **safety questions**. Answers come only from 15 curated notes (`src/lib/assistant/guidance.ts`) found with BM25 retrieval. With a Gemini key the model writes a short answer and must cite note ids it was given. A citation to anything else, or any error, falls back to showing the notes as they are.
 7. `/donate` is a demo pledge flow.
@@ -61,10 +61,19 @@ Everything works with no keys. Optional:
 cp .env.example .env.local   # then add a free GEMINI_API_KEY from https://aistudio.google.com/apikey
 ```
 
-Try it: open `/volunteer/u-mum-andheri` in one tab and `/help` in another, send a request near Mumbai (tap the map around 19.11 N, 72.87 E) and watch it appear live.
+Volunteer accounts (there is no public sign-up):
 
 ```bash
-npm test        # 32 tests (routing, similar reports, status flow, triage, assistant, mocked Gemini, SQL safety)
+npm run seed:demo        # one demo account per unit; prints a random password once
+VOLUNTEER_PASSWORD='a long password' npm run create-volunteer -- u-pune asha
+```
+
+On a host without a shell set `BOOTSTRAP_VOLUNTEERS` (see `.env.example`).
+
+Try it: sign in as a demo volunteer (for example `demo-mum-andheri`) in one tab and `/help` in another, send a request near Mumbai (tap the map around 19.11 N, 72.87 E) and watch it appear live.
+
+```bash
+npm test        # 44 tests (routing, login and unit scoping, similar reports, status flow, triage, assistant, mocked Gemini, SQL safety)
 npm run eval    # triage scores on the labelled sets
 npm run eval:assistant   # retrieval hit rate for the safety assistant
 npm run lint && npm run typecheck && npm run build
@@ -91,7 +100,7 @@ I also drove the built app in a real browser (citizen and volunteer in two tabs)
 
 ## Known limits (honest list)
 
-- **No login.** Anyone can open any unit dashboard, and the tracking link is the citizen's only secret. A real deployment needs per-unit sign-in and phone verification.
+- **Login is basic.** Volunteer accounts are created by the owner, with no password reset, no 2FA and no email. Each account sees only its own unit. Citizens have no account: the private tracking link is their only secret, so anyone with the link can read that chat.
 - Live events and rate limiting live in one server process. To scale out, use Redis or similar. SQLite is a single file: use Postgres for production.
 - No push notifications to a closed browser. Dashboards use a live stream, browser notifications while the tab is open, and the installable web manifest.
 - Units are fictional; real NSS/NCC data would need their agreement.
